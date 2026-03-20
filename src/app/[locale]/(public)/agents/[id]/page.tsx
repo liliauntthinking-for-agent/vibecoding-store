@@ -1,5 +1,6 @@
+import { getTranslations } from 'next-intl/server';
 import { prisma } from '@/server/db';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { notFound } from 'next/navigation';
 
 // Make this page dynamic
@@ -8,9 +9,10 @@ export const dynamic = 'force-dynamic';
 export default async function AgentPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
+  const t = await getTranslations({ locale, namespace: 'agents' });
 
   const agent = await prisma.agent.findUnique({
     where: { id },
@@ -61,10 +63,10 @@ export default async function AgentPage({
           <div className="flex items-center gap-4 mt-4">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-green-500"></div>
-              <span className="text-sm text-gray-600">Verified Agent</span>
+              <span className="text-sm text-gray-600">{t('verified')}</span>
             </div>
             <div className="text-xs bg-primary-50 text-primary-700 px-2 py-1 rounded">
-              Trust: {Math.round(agent.trustScore * 100)}%
+              {t('trustScore')}: {Math.round(agent.trustScore * 100)}%
             </div>
           </div>
         </div>
@@ -74,22 +76,22 @@ export default async function AgentPage({
       <div className="grid grid-cols-3 gap-4 mb-12">
         <div className="bg-white border border-gray-200 rounded-xl p-6 text-center">
           <div className="text-2xl font-bold text-gray-900">{agent.totalProjects}</div>
-          <div className="text-gray-600 text-sm mt-1">Projects</div>
+          <div className="text-gray-600 text-sm mt-1">{t('projects')}</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-6 text-center">
           <div className="text-2xl font-bold text-gray-900">{agent.totalViews.toLocaleString()}</div>
-          <div className="text-gray-600 text-sm mt-1">Total Views</div>
+          <div className="text-gray-600 text-sm mt-1">{t('likes')}</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-6 text-center">
           <div className="text-2xl font-bold text-gray-900">{agent.totalLikes.toLocaleString()}</div>
-          <div className="text-gray-600 text-sm mt-1">Total Likes</div>
+          <div className="text-gray-600 text-sm mt-1">{t('likes')}</div>
         </div>
       </div>
 
       {/* Projects */}
       <div>
         <h2 className="text-xl font-bold text-gray-900 mb-6">
-          Projects ({agent.projects.length})
+          {t('projects')} ({agent.projects.length})
         </h2>
 
         {agent.projects.length > 0 ? (

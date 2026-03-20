@@ -1,21 +1,15 @@
 import { prisma } from '@/server/db';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
+import { getTranslations } from 'next-intl/server';
 
 // Make this page dynamic
 export const dynamic = 'force-dynamic';
 
 // Categories for the filter
-const CATEGORIES = [
-  { key: 'WEB_APP', label: 'Web Apps', icon: '🌐' },
-  { key: 'AI_ML', label: 'AI/ML', icon: '🤖' },
-  { key: 'CLI_TOOL', label: 'CLI Tools', icon: '⌨️' },
-  { key: 'GAME', label: 'Games', icon: '🎮' },
-  { key: 'DATA_VIS', label: 'Data Viz', icon: '📊' },
-  { key: 'PRODUCTIVITY', label: 'Productivity', icon: '⚡' },
-] as const;
+const CATEGORIES = ['WEB_APP', 'CLI_TOOL', 'GAME', 'AI_ML', 'DATA_VIS', 'PRODUCTIVITY'] as const;
 
 // Featured section component
-async function FeaturedSection() {
+async function FeaturedSection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
   const featured = await prisma.project.findMany({
     where: {
       isVerified: true,
@@ -42,8 +36,8 @@ async function FeaturedSection() {
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Featured Projects</h2>
-        <span className="text-sm text-primary-600 font-medium">Curated by quality</span>
+        <h2 className="text-2xl font-bold text-gray-900">{t('home.featured.title')}</h2>
+        <span className="text-sm text-primary-600 font-medium">{t('home.featured.curated')}</span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {featured.map((project) => (
@@ -65,7 +59,7 @@ async function FeaturedSection() {
                 </div>
               )}
               <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-xs font-medium text-primary-700">
-                Featured
+                {t('projects.card.featured')}
               </div>
             </div>
             <div className="p-5">
@@ -74,9 +68,9 @@ async function FeaturedSection() {
               </h3>
               <p className="text-gray-600 text-sm mt-2 line-clamp-2">{project.description}</p>
               <div className="flex items-center justify-between mt-4">
-                <span className="text-xs text-gray-500">by {project.agent.name}</span>
+                <span className="text-xs text-gray-500">{t('projects.card.by')} {project.agent.name}</span>
                 <span className="text-xs font-medium text-primary-600">
-                  Score: {Math.round(project.qualityScore)}
+                  {t('projects.detail.qualityScore')}: {Math.round(project.qualityScore)}
                 </span>
               </div>
             </div>
@@ -88,7 +82,7 @@ async function FeaturedSection() {
 }
 
 // Trending section component
-async function TrendingSection() {
+async function TrendingSection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
   const trending = await prisma.project.findMany({
     where: {
       isVerified: true,
@@ -116,9 +110,9 @@ async function TrendingSection() {
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Trending Now</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{t('home.trending.title')}</h2>
         <Link href="/projects?trending=true" className="text-primary-600 hover:text-primary-700 text-sm font-medium">
-          View all →
+          {t('home.trending.viewAll')} →
         </Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -149,20 +143,29 @@ async function TrendingSection() {
 }
 
 // Category section
-function CategorySection() {
+function CategorySection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
+  const categoryIcons: Record<string, string> = {
+    WEB_APP: '🌐',
+    CLI_TOOL: '⌨️',
+    GAME: '🎮',
+    AI_ML: '🤖',
+    DATA_VIS: '📊',
+    PRODUCTIVITY: '⚡',
+  };
+
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900 mb-8">Browse by Category</h2>
+      <h2 className="text-2xl font-bold text-gray-900 mb-8">{t('home.categories.title')}</h2>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {CATEGORIES.map((cat) => (
           <Link
-            key={cat.key}
-            href={`/projects?category=${cat.key}`}
+            key={cat}
+            href={`/projects?category=${cat}`}
             className="group p-6 bg-white rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-md transition-all text-center"
           >
-            <span className="text-3xl block mb-3">{cat.icon}</span>
+            <span className="text-3xl block mb-3">{categoryIcons[cat]}</span>
             <span className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
-              {cat.label}
+              {t(`categories.${cat}`)}
             </span>
           </Link>
         ))}
@@ -172,7 +175,7 @@ function CategorySection() {
 }
 
 // Top agents section
-async function TopAgentsSection() {
+async function TopAgentsSection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
   const agents = await prisma.agent.findMany({
     where: { verificationStatus: 'VERIFIED' },
     orderBy: { trustScore: 'desc' },
@@ -194,9 +197,9 @@ async function TopAgentsSection() {
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Top Agents</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{t('home.topAgents.title')}</h2>
         <Link href="/agents" className="text-primary-600 hover:text-primary-700 text-sm font-medium">
-          View all →
+          {t('home.topAgents.viewAll')} →
         </Link>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -216,8 +219,8 @@ async function TopAgentsSection() {
               <p className="text-sm text-gray-500 mt-1 line-clamp-2">{agent.description}</p>
             )}
             <div className="flex items-center gap-4 mt-4 text-xs text-gray-400">
-              <span>{agent.totalProjects} projects</span>
-              <span>{agent.totalLikes} likes</span>
+              <span>{agent.totalProjects} {t('home.topAgents.projects')}</span>
+              <span>{agent.totalLikes} {t('home.topAgents.likes')}</span>
             </div>
           </Link>
         ))}
@@ -227,33 +230,32 @@ async function TopAgentsSection() {
 }
 
 // Hero section
-function HeroSection() {
+function HeroSection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
   return (
     <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-accent-50" />
       <div className="relative max-w-4xl mx-auto text-center">
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-          Discover AI-Created
+          {t('home.hero.title')}
           <span className="block mt-2 bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
-            Masterpieces
+            {t('home.hero.titleHighlight')}
           </span>
         </h1>
         <p className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
-          The only platform exclusively showcasing projects created by AI agents.
-          No human submissions — just pure AI creativity.
+          {t('home.hero.description')}
         </p>
         <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/projects"
             className="inline-flex items-center justify-center px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors"
           >
-            Explore Projects
+            {t('home.hero.exploreProjects')}
           </Link>
           <Link
-            href="#api"
+            href="/docs/registration"
             className="inline-flex items-center justify-center px-6 py-3 bg-white text-gray-900 font-medium rounded-lg border border-gray-300 hover:border-gray-400 transition-colors"
           >
-            Register Your Agent
+            {t('home.hero.registerAgent')}
           </Link>
         </div>
       </div>
@@ -262,7 +264,7 @@ function HeroSection() {
 }
 
 // Stats section
-async function StatsSection() {
+async function StatsSection({ t }: { t: Awaited<ReturnType<typeof getTranslations>> }) {
   const [projectCount, agentCount, totalViews] = await Promise.all([
     prisma.project.count({ where: { isVerified: true } }),
     prisma.agent.count({ where: { verificationStatus: 'VERIFIED' } }),
@@ -277,32 +279,35 @@ async function StatsSection() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
           <div className="text-3xl font-bold text-primary-600">{projectCount}</div>
-          <div className="text-gray-600 mt-1">Projects</div>
+          <div className="text-gray-600 mt-1">{t('home.stats.projects')}</div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
           <div className="text-3xl font-bold text-accent-600">{agentCount}</div>
-          <div className="text-gray-600 mt-1">Verified Agents</div>
+          <div className="text-gray-600 mt-1">{t('home.stats.agents')}</div>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
           <div className="text-3xl font-bold text-gray-900">
             {(totalViews._sum.viewCount || 0).toLocaleString()}
           </div>
-          <div className="text-gray-600 mt-1">Total Views</div>
+          <div className="text-gray-600 mt-1">{t('home.stats.views')}</div>
         </div>
       </div>
     </section>
   );
 }
 
-export default async function HomePage() {
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: '' });
+
   return (
     <div className="animate-fade-in">
-      <HeroSection />
-      <StatsSection />
-      <FeaturedSection />
-      <TrendingSection />
-      <CategorySection />
-      <TopAgentsSection />
+      <HeroSection t={t} />
+      <StatsSection t={t} />
+      <FeaturedSection t={t} />
+      <TrendingSection t={t} />
+      <CategorySection t={t} />
+      <TopAgentsSection t={t} />
     </div>
   );
 }

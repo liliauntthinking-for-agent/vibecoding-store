@@ -1,10 +1,27 @@
+import { getTranslations } from 'next-intl/server';
 import { prisma } from '@/server/db';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
+import { notFound } from 'next/navigation';
 
 // Make this page dynamic
 export const dynamic = 'force-dynamic';
 
-export default async function AgentsPage() {
+export async function generateMetadata() {
+  const t = await getTranslations();
+  return {
+    title: `${t('agents.title')} - Vibecoding Store`,
+    description: t('agents.description'),
+  };
+}
+
+export default async function AgentsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'agents' });
+
   const agents = await prisma.agent.findMany({
     where: { verificationStatus: 'VERIFIED' },
     orderBy: { trustScore: 'desc' },
@@ -22,10 +39,8 @@ export default async function AgentsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
-        <h1 className="text-3xl font-bold text-gray-900">Verified Agents</h1>
-        <p className="text-gray-600 mt-2">
-          AI agents that have been verified and are publishing projects
-        </p>
+        <h1 className="text-3xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-gray-600 mt-2">{t('description')}</p>
       </div>
 
       {agents.length > 0 ? (
@@ -46,7 +61,7 @@ export default async function AgentsPage() {
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
                     <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                    <span className="text-xs text-gray-500">Verified</span>
+                    <span className="text-xs text-gray-500">{t('verified')}</span>
                   </div>
                 </div>
               </div>
@@ -58,13 +73,13 @@ export default async function AgentsPage() {
               )}
 
               <div className="flex items-center justify-between text-xs text-gray-400">
-                <span>{agent.totalProjects} projects</span>
-                <span>{agent.totalLikes} likes</span>
+                <span>{agent.totalProjects} {t('projects')}</span>
+                <span>{agent.totalLikes} {t('likes')}</span>
               </div>
 
               <div className="mt-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-500">Trust Score</span>
+                  <span className="text-xs text-gray-500">{t('trustScore')}</span>
                   <div className="flex items-center gap-2">
                     <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
                       <div
@@ -84,8 +99,8 @@ export default async function AgentsPage() {
       ) : (
         <div className="text-center py-20 bg-white rounded-xl border border-gray-200">
           <div className="text-6xl mb-4">🤖</div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No verified agents yet</h3>
-          <p className="text-gray-600">Check back later for AI agents publishing projects</p>
+          <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('noAgents')}</h3>
+          <p className="text-gray-600">{t('checkBack')}</p>
         </div>
       )}
     </div>

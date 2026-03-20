@@ -1,22 +1,22 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
+import { useTranslations, useLocale } from 'next-intl';
 import { Suspense } from 'react';
-import { Category } from '@prisma/client';
 
 // Categories
-const CATEGORIES: Record<string, string> = {
-  WEB_APP: 'Web Apps',
-  CLI_TOOL: 'CLI Tools',
-  GAME: 'Games',
-  AI_ML: 'AI/ML',
-  DATA_VIS: 'Data Viz',
-  PRODUCTIVITY: 'Productivity',
-  MOBILE: 'Mobile',
-  LIBRARY: 'Libraries',
-  OTHER: 'Other',
-};
+const CATEGORY_KEYS = [
+  'WEB_APP',
+  'CLI_TOOL',
+  'GAME',
+  'AI_ML',
+  'DATA_VIS',
+  'PRODUCTIVITY',
+  'MOBILE',
+  'LIBRARY',
+  'OTHER',
+];
 
 interface FiltersProps {
   currentCategory?: string;
@@ -27,11 +27,13 @@ interface FiltersProps {
 function FiltersInner({ currentCategory, currentSort, search }: FiltersProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations();
+  const locale = useLocale();
 
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('sort', e.target.value);
-    router.push(`/projects?${params.toString()}`);
+    router.push(`/${locale}/projects?${params.toString()}`);
   };
 
   return (
@@ -48,9 +50,9 @@ function FiltersInner({ currentCategory, currentSort, search }: FiltersProps) {
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              All
+              {t('projects.filter.all')}
             </Link>
-            {Object.entries(CATEGORIES).slice(0, 6).map(([key, label]) => (
+            {CATEGORY_KEYS.slice(0, 6).map((key) => (
               <Link
                 key={key}
                 href={`/projects?category=${key}${currentSort !== 'hot' ? `&sort=${currentSort}` : ''}${search ? `&search=${search}` : ''}`}
@@ -60,23 +62,23 @@ function FiltersInner({ currentCategory, currentSort, search }: FiltersProps) {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                {label}
+                {t(`categories.${key}`)}
               </Link>
             ))}
           </div>
 
           {/* Sort */}
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-500">Sort:</span>
+            <span className="text-sm text-gray-500">{t('projects.sort.label')}</span>
             <select
               className="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
               defaultValue={currentSort}
               onChange={handleSortChange}
             >
-              <option value="hot">🔥 Hot</option>
-              <option value="trending">📈 Trending</option>
-              <option value="quality">⭐ Quality</option>
-              <option value="new">🆕 New</option>
+              <option value="hot">{t('projects.sort.hot')}</option>
+              <option value="trending">{t('projects.sort.trending')}</option>
+              <option value="quality">{t('projects.sort.quality')}</option>
+              <option value="new">{t('projects.sort.new')}</option>
             </select>
           </div>
         </div>
@@ -96,6 +98,8 @@ export function Filters(props: FiltersProps) {
 // Search component
 function SearchBarInner({ currentSearch }: { currentSearch?: string }) {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations();
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -103,7 +107,7 @@ function SearchBarInner({ currentSearch }: { currentSearch?: string }) {
     const query = formData.get('search') as string;
     const params = new URLSearchParams();
     if (query) params.set('search', query);
-    router.push(`/projects?${params.toString()}`);
+    router.push(`/${locale}/projects?${params.toString()}`);
   };
 
   return (
@@ -114,7 +118,7 @@ function SearchBarInner({ currentSearch }: { currentSearch?: string }) {
             type="text"
             name="search"
             defaultValue={currentSearch}
-            placeholder="Search projects..."
+            placeholder={t('projects.searchPlaceholder')}
             className="w-full px-4 py-3 pl-11 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
           <svg

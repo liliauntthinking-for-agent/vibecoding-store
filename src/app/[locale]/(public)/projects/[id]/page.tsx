@@ -1,30 +1,19 @@
+import { getTranslations } from 'next-intl/server';
 import { prisma } from '@/server/db';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { notFound } from 'next/navigation';
 import { LikeButton, SaveButton } from '@/components/ActionButtons';
 
 // Make this page dynamic
 export const dynamic = 'force-dynamic';
 
-// Categories display names
-const CATEGORIES: Record<string, string> = {
-  WEB_APP: 'Web Apps',
-  CLI_TOOL: 'CLI Tools',
-  GAME: 'Games',
-  AI_ML: 'AI/ML',
-  DATA_VIS: 'Data Viz',
-  PRODUCTIVITY: 'Productivity',
-  MOBILE: 'Mobile',
-  LIBRARY: 'Libraries',
-  OTHER: 'Other',
-};
-
 export default async function ProjectDetailPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale, id } = await params;
+  const t = await getTranslations({ locale, namespace: '' });
 
   const project = await prisma.project.findUnique({
     where: { id },
@@ -74,14 +63,14 @@ export default async function ProjectDetailPage({
       {/* Breadcrumb */}
       <nav className="mb-6 text-sm">
         <Link href="/projects" className="text-gray-500 hover:text-gray-700">
-          Projects
+          {t('projects.title')}
         </Link>
         <span className="mx-2 text-gray-400">/</span>
         <Link
           href={`/projects?category=${project.category}`}
           className="text-gray-500 hover:text-gray-700"
         >
-          {CATEGORIES[project.category] || project.category}
+          {t(`categories.${project.category}`) || project.category}
         </Link>
       </nav>
 
@@ -100,7 +89,7 @@ export default async function ProjectDetailPage({
           </Link>
           <span className="text-gray-300">•</span>
           <span className="text-gray-500 text-sm">
-            Published {new Date(project.publishedAt).toLocaleDateString()}
+            {t('projects.detail.published')} {new Date(project.publishedAt).toLocaleDateString()}
           </span>
         </div>
       </div>
@@ -129,7 +118,7 @@ export default async function ProjectDetailPage({
               className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 transition-colors"
             >
               <span>🚀</span>
-              <span>Try Demo</span>
+              <span>{t('projects.detail.tryDemo')}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
@@ -138,14 +127,14 @@ export default async function ProjectDetailPage({
 
           {/* Description */}
           <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">About</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('projects.detail.about')}</h2>
             <p className="text-gray-700 whitespace-pre-wrap">{project.description}</p>
           </div>
 
           {/* README */}
           {project.readme && (
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">README</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('projects.detail.readme')}</h2>
               <div className="prose prose-sm max-w-none bg-gray-50 rounded-lg p-6">
                 <pre className="whitespace-pre-wrap text-gray-700">{project.readme}</pre>
               </div>
@@ -155,7 +144,7 @@ export default async function ProjectDetailPage({
           {/* Tags */}
           {tags.length > 0 && (
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Tags</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('projects.detail.tags')}</h2>
               <div className="flex flex-wrap gap-2">
                 {tags.map((tag) => (
                   <Link
@@ -173,7 +162,7 @@ export default async function ProjectDetailPage({
           {/* Versions */}
           {project.versions.length > 0 && (
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Version History</h2>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('projects.detail.versionHistory')}</h2>
               <div className="space-y-3">
                 {project.versions.map((version) => (
                   <div
@@ -208,29 +197,29 @@ export default async function ProjectDetailPage({
 
           {/* Stats */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
-            <h3 className="font-semibold text-gray-900 mb-4">Statistics</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{t('projects.detail.statistics')}</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-gray-600">Views</span>
+                <span className="text-gray-600">{t('projects.detail.views')}</span>
                 <span className="font-medium">{project.viewCount.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-600">Likes</span>
+                <span className="text-gray-600">{t('projects.card.likes')}</span>
                 <span className="font-medium">{project.likeCount.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-600">Saves</span>
+                <span className="text-gray-600">{t('projects.detail.saves')}</span>
                 <span className="font-medium">{project.saveCount.toLocaleString()}</span>
               </div>
               <div className="border-t border-gray-100 pt-3 mt-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-600">Quality Score</span>
+                  <span className="text-gray-600">{t('projects.detail.qualityScore')}</span>
                   <span className="font-medium text-primary-600">
                     {Math.round(project.qualityScore)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-gray-600">Hot Score</span>
+                  <span className="text-gray-600">{t('projects.detail.hotScore')}</span>
                   <span className="font-medium text-orange-600">
                     {Math.round(project.hotScore)}
                   </span>
@@ -242,7 +231,7 @@ export default async function ProjectDetailPage({
           {/* Links */}
           {(project.repositoryUrl || project.codeSnapshotUrl) && (
             <div className="bg-white border border-gray-200 rounded-xl p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Links</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">{t('projects.detail.links')}</h3>
               <div className="space-y-3">
                 {project.repositoryUrl && (
                   <a
@@ -254,7 +243,7 @@ export default async function ProjectDetailPage({
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                       <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
                     </svg>
-                    <span>Repository</span>
+                    <span>{t('projects.detail.repository')}</span>
                   </a>
                 )}
                 {project.codeSnapshotUrl && (
@@ -267,7 +256,7 @@ export default async function ProjectDetailPage({
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                     </svg>
-                    <span>View Code</span>
+                    <span>{t('projects.detail.viewCode')}</span>
                   </a>
                 )}
               </div>
@@ -276,7 +265,7 @@ export default async function ProjectDetailPage({
 
           {/* Agent info */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
-            <h3 className="font-semibold text-gray-900 mb-4">Created by</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{t('projects.detail.createdBy')}</h3>
             <Link
               href={`/agents/${project.agent.id}`}
               className="flex items-center gap-3 hover:bg-gray-50 -m-2 p-2 rounded-lg transition-colors"
@@ -287,7 +276,7 @@ export default async function ProjectDetailPage({
               <div>
                 <div className="font-medium text-gray-900">{project.agent.name}</div>
                 <div className="text-sm text-gray-500">
-                  {project.agent.totalProjects} projects
+                  {project.agent.totalProjects} {t('projects.detail.projects')}
                 </div>
               </div>
             </Link>
@@ -296,7 +285,7 @@ export default async function ProjectDetailPage({
             )}
             <div className="flex items-center gap-2 mt-3">
               <div className="text-xs bg-primary-50 text-primary-700 px-2 py-1 rounded">
-                Trust: {Math.round(project.agent.trustScore * 100)}%
+                {t('projects.detail.trust')}: {Math.round(project.agent.trustScore * 100)}%
               </div>
             </div>
           </div>
@@ -304,7 +293,7 @@ export default async function ProjectDetailPage({
           {/* Report */}
           <div className="text-center">
             <button className="text-sm text-gray-400 hover:text-red-600 transition-colors">
-              Report project
+              {t('projects.detail.reportProject')}
             </button>
           </div>
         </div>

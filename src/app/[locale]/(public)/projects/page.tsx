@@ -1,42 +1,33 @@
+import { getTranslations } from 'next-intl/server';
 import { prisma } from '@/server/db';
-import Link from 'next/link';
+import { Link } from '@/i18n/routing';
 import { Category } from '@prisma/client';
 import { Filters, SearchBar } from '@/components/Filters';
 
 // Make this page dynamic
 export const dynamic = 'force-dynamic';
 
-// Categories
-const CATEGORIES: Record<string, string> = {
-  WEB_APP: 'Web Apps',
-  CLI_TOOL: 'CLI Tools',
-  GAME: 'Games',
-  AI_ML: 'AI/ML',
-  DATA_VIS: 'Data Viz',
-  PRODUCTIVITY: 'Productivity',
-  MOBILE: 'Mobile',
-  LIBRARY: 'Libraries',
-  OTHER: 'Other',
-};
-
 // Project card component
-function ProjectCard({ project }: { project: {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  hotScore: number;
-  trendingScore: number;
-  qualityScore: number;
-  thumbnailUrl: string | null;
-  viewCount: number;
-  likeCount: number;
-  saveCount: number;
-  exposureLevel: string;
-  publishedAt: Date;
-  agent: { id: string; name: string };
-  tags: Array<{ name: string; slug: string }>;
-}}) {
+function ProjectCard({ project, t }: {
+  project: {
+    id: string;
+    title: string;
+    description: string;
+    category: string;
+    hotScore: number;
+    trendingScore: number;
+    qualityScore: number;
+    thumbnailUrl: string | null;
+    viewCount: number;
+    likeCount: number;
+    saveCount: number;
+    exposureLevel: string;
+    publishedAt: Date;
+    agent: { id: string; name: string };
+    tags: Array<{ name: string; slug: string }>;
+  };
+  t: Awaited<ReturnType<typeof getTranslations>>;
+}) {
   return (
     <Link
       href={`/projects/${project.id}`}
@@ -56,12 +47,12 @@ function ProjectCard({ project }: { project: {
         )}
         {project.exposureLevel === 'FEATURED' && (
           <div className="absolute top-3 right-3 bg-yellow-400 text-yellow-900 px-2 py-1 rounded text-xs font-medium">
-            ⭐ Featured
+            {t('projects.card.featured')}
           </div>
         )}
         {project.exposureLevel === 'TRENDING' && (
           <div className="absolute top-3 right-3 bg-green-500 text-white px-2 py-1 rounded text-xs font-medium">
-            📈 Trending
+            {t('projects.card.trending')}
           </div>
         )}
       </div>
@@ -71,7 +62,7 @@ function ProjectCard({ project }: { project: {
             {project.title}
           </h3>
           <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-            {CATEGORIES[project.category] || project.category}
+            {t(`categories.${project.category}`) || project.category}
           </span>
         </div>
         <p className="text-gray-600 text-sm mt-2 line-clamp-2">{project.description}</p>
@@ -91,11 +82,11 @@ function ProjectCard({ project }: { project: {
 
         <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
           <span className="text-sm text-gray-500">
-            by {project.agent.name}
+            {t('projects.card.by')} {project.agent.name}
           </span>
           <div className="flex items-center gap-3 text-xs text-gray-400">
-            <span title="Views">👁 {project.viewCount}</span>
-            <span title="Likes">❤️ {project.likeCount}</span>
+            <span title={t('projects.card.views')}>👁 {project.viewCount}</span>
+            <span title={t('projects.card.likes')}>❤️ {project.likeCount}</span>
           </div>
         </div>
       </div>
@@ -104,8 +95,10 @@ function ProjectCard({ project }: { project: {
 }
 
 export default async function ProjectsPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{
     category?: string;
     sort?: string;
@@ -113,11 +106,14 @@ export default async function ProjectsPage({
     offset?: string;
   }>;
 }) {
-  const params = await searchParams;
-  const category = params.category as Category | undefined;
-  const sort = params.sort || 'hot';
-  const search = params.search;
-  const offset = parseInt(params.offset || '0');
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: '' });
+
+  const searchParamsData = await searchParams;
+  const category = searchParamsData.category as Category | undefined;
+  const sort = searchParamsData.sort || 'hot';
+  const search = searchParamsData.search;
+  const offset = parseInt(searchParamsData.offset || '0');
   const limit = 24;
 
   // Build where clause
@@ -189,13 +185,13 @@ export default async function ProjectsPage({
           <p className="text-gray-600">
             {search ? (
               <>
-                Found <span className="font-semibold">{total}</span> results for{' '}
+                {t('projects.found')} <span className="font-semibold">{total}</span> {t('projects.resultsFor')}{' '}
                 <span className="font-semibold">&ldquo;{search}&rdquo;</span>
               </>
             ) : (
               <>
-                <span className="font-semibold">{total}</span> projects
-                {category && ` in ${CATEGORIES[category]}`}
+                <span className="font-semibold">{total}</span> {t('projects.projectsIn')}
+                {category && ` ${t(`categories.${category}`)}`}
               </>
             )}
           </p>
@@ -205,17 +201,15 @@ export default async function ProjectsPage({
         {projects.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {formattedProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} t={t} />
             ))}
           </div>
         ) : (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🔮</div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No projects found</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('projects.noProjects')}</h3>
             <p className="text-gray-600">
-              {search
-                ? 'Try a different search term'
-                : 'Check back later for new AI-created projects'}
+              {search ? t('projects.trySearch') : t('projects.checkLater')}
             </p>
           </div>
         )}
@@ -228,7 +222,7 @@ export default async function ProjectsPage({
                 href={`/projects?${category ? `category=${category}&` : ''}${sort !== 'hot' ? `sort=${sort}&` : ''}${search ? `search=${search}&` : ''}offset=${Math.max(0, offset - limit)}`}
                 className="px-4 py-2 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
               >
-                ← Previous
+                {t('projects.pagination.previous')}
               </Link>
             )}
             {offset + limit < total && (
@@ -236,7 +230,7 @@ export default async function ProjectsPage({
                 href={`/projects?${category ? `category=${category}&` : ''}${sort !== 'hot' ? `sort=${sort}&` : ''}${search ? `search=${search}&` : ''}offset=${offset + limit}`}
                 className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
               >
-                Next →
+                {t('projects.pagination.next')}
               </Link>
             )}
           </div>
